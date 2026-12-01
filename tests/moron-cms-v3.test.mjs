@@ -44,7 +44,8 @@ const hero = {
 };
 const toggles = {};
 const monetaryStyles = {};
-const priceBox = { classList: { toggle(key,on){ monetaryStyles[key]=on; } } };
+const clockIcon={removed:false,remove(){this.removed=true;}};
+const priceBox = { classList: { toggle(key,on){ monetaryStyles[key]=on; } }, querySelector(sel){return sel==='svg'?clockIcon:null;} };
 let currentCsv = csv;
 const card = {
   dataset: {},
@@ -91,6 +92,7 @@ assert.equal(h1.textContent,'Cremaciones con atención las 24 horas en Morón y 
 assert.equal(h1.querySelector('em').textContent,'24 horas');
 assert.equal(elements.price.textContent,'$580.000');
 assert.equal(monetaryStyles['price-card__value--precio'],true,'El precio numérico debe usar el estilo grande');
+assert.equal(clockIcon.removed,true,'El reloj no debe estar junto al precio de cremación');
 assert.equal(elements.name.textContent,'Cremaciones');
 assert.equal(elements.desc.textContent,'Servicio de cremación');
 assert.equal(elements.small.textContent,'Consultar por WhatsApp');
