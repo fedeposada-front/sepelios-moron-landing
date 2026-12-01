@@ -43,6 +43,9 @@ const hero = {
   }
 };
 const toggles = {};
+const monetaryStyles = {};
+const priceBox = { classList: { toggle(key,on){ monetaryStyles[key]=on; } } };
+let currentCsv = csv;
 const card = {
   dataset: {},
   hidden: false,
@@ -53,6 +56,7 @@ const card = {
       '.price-card__name': elements.name,
       '.price-card__desc': elements.desc,
       '.price-card__value b': elements.price,
+      '.price-card__value': priceBox,
       '.price-card__value small': elements.small,
       'a.btn[href*="wa.me"]': elements.cta
     })[sel] ?? null;
@@ -78,7 +82,7 @@ const ctx = {
   HTMLElement: class {},
   MutationObserver: class { observe() {} },
   requestAnimationFrame(fn) { fn(); },
-  fetch: async () => ({ ok: true, text: async () => csv }),
+  fetch: async () => ({ ok: true, text: async () => currentCsv }),
   setTimeout
 };
 vm.runInNewContext(script,ctx);
@@ -86,6 +90,7 @@ await new Promise(resolve => setTimeout(resolve, 30));
 assert.equal(h1.textContent,'Cremaciones con atención las 24 horas en Morón y alrededores');
 assert.equal(h1.querySelector('em').textContent,'24 horas');
 assert.equal(elements.price.textContent,'$580.000');
+assert.equal(monetaryStyles['price-card__value--precio'],true,'El precio numérico debe usar el estilo grande');
 assert.equal(elements.name.textContent,'Cremaciones');
 assert.equal(elements.desc.textContent,'Servicio de cremación');
 assert.equal(elements.small.textContent,'Consultar por WhatsApp');
@@ -97,4 +102,8 @@ assert.equal(parsed.servicio.get('cremacion').precio,'$580.000');
 assert.equal(parsed.social.get('instagram').enlace,'https://www.instagram.com/sepelios_moron/');
 assert.equal(parsed.imagen.get('hero').mostrar,false);
 assert.equal(parsed.config.get('site|email').email,'contacto@example.com');
-console.log('PASS: service price and label, CTA, CMS image/social/email parsing, hero highlighted fragment');
+currentCsv=csv.replace('precio,$580.000','precio,Consultar valor');
+await ctx.window.MoronCMS.refresh();
+assert.equal(elements.price.textContent,'Consultar valor');
+assert.equal(monetaryStyles['price-card__value--precio'],false,'Los textos descriptivos deben mantener tamaño normal');
+console.log('PASS: large currency styling, descriptive price text, service/CTA, CMS and hero highlight');
