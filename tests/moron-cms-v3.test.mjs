@@ -23,7 +23,7 @@ const elements = {
   name: { textContent: 'Cremación' },
   desc: { textContent: 'Descripción anterior' },
   price: { textContent: 'Consultar valor actualizado' },
-  small: { textContent: 'Antes' },
+  small: { textContent: 'Antes', hidden: false, style: {display:''} },
   cta: { href: 'https://wa.me/5491154133407' },
   note: { textContent: '' }
 };
@@ -96,6 +96,19 @@ assert.equal(clockIcon.removed,true,'El reloj no debe estar junto al precio de c
 assert.equal(elements.name.textContent,'Cremaciones');
 assert.equal(elements.desc.textContent,'Servicio de cremación');
 assert.equal(elements.small.textContent,'Consultar por WhatsApp');
+assert.equal(elements.small.hidden,false);
+assert.equal(elements.small.style.display,'');
+currentCsv=csv.replace('precio_subtexto,Consultar por WhatsApp','precio_subtexto,');
+await ctx.window.MoronCMS.refresh();
+assert.equal(elements.small.textContent,'','Celda vacía debe borrar el texto anterior');
+assert.equal(elements.small.hidden,true,'Celda vacía debe ocultar el subtexto');
+assert.equal(elements.small.style.display,'none');
+currentCsv=csv.replace('precio_subtexto,Consultar por WhatsApp','precio_subtexto,Texto nuevo');
+await ctx.window.MoronCMS.refresh();
+assert.equal(elements.small.textContent,'Texto nuevo','Al agregar subtexto debe volver a mostrarse');
+assert.equal(elements.small.hidden,false);
+assert.equal(elements.small.style.display,'');
+currentCsv=csv;
 assert.equal(toggles['is-featured'],true);
 assert.equal(elements.cta.href,'https://wa.me/5491154133407?text=Consulta%20por%20cremaci%C3%B3n');
 const parsed = ctx.window.MoronCMS.parseCms(csv);
