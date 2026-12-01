@@ -166,7 +166,13 @@ function pricing(){
   if(item?.titulo)update(el.querySelector('.price-card__name'),item.titulo);
   if(item?.descripcion)update(el.querySelector('.price-card__desc'),item.descripcion);
   const value=item?.precio||configValue('precio_'+id);
-  if(value)update(el.querySelector('.price-card__value b'),value);
+  if(value){
+   update(el.querySelector('.price-card__value b'),value);
+   // El CSS original distingue un importe real de un texto descriptivo:
+   // --precio aplica el tamaño grande (22–32 px), color bordó y negrita.
+   const monetary=/\d/.test(value)&&(/\$|\b(?:ARS|USD)\b/i.test(value)||/^\s*\d[\d.,]*\s*$/.test(value));
+   el.querySelector('.price-card__value')?.classList.toggle('price-card__value--precio',monetary);
+  }
   const subtitle=item?.precio_subtexto||configValue('precio_'+id+'_subtexto');
   if(subtitle)update(el.querySelector('.price-card__value small'),subtitle);
   if(item?.precio_destacada!=null)el.classList.toggle('is-featured',normalize(item.precio_destacada)==='si');
