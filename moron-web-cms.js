@@ -171,7 +171,11 @@ function pricing(){
    // El CSS original distingue un importe real de un texto descriptivo:
    // --precio aplica el tamaño grande (22–32 px), color bordó y negrita.
    const monetary=/\d/.test(value)&&(/\$|\b(?:ARS|USD)\b/i.test(value)||/^\s*\d[\d.,]*\s*$/.test(value));
-   el.querySelector('.price-card__value')?.classList.toggle('price-card__value--precio',monetary);
+   const priceBox=el.querySelector('.price-card__value');
+   priceBox?.classList.toggle('price-card__value--precio',monetary);
+   // La cremación muestra el importe sin el icono de reloj.
+   // El contenedor original ya centra el contenido cuando es un precio.
+   if(id==='cremacion'&&monetary)priceBox?.querySelector('svg')?.remove();
   }
   const subtitle=item?.precio_subtexto||configValue('precio_'+id+'_subtexto');
   if(subtitle)update(el.querySelector('.price-card__value small'),subtitle);
