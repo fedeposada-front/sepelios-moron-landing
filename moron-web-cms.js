@@ -177,8 +177,15 @@ function pricing(){
    // El contenedor original ya centra el contenido cuando es un precio.
    if(id==='cremacion'&&monetary)priceBox?.querySelector('svg')?.remove();
   }
-  const subtitle=item?.precio_subtexto||configValue('precio_'+id+'_subtexto');
-  if(subtitle)update(el.querySelector('.price-card__value small'),subtitle);
+  // La celda vacía del CMS indica que NO debe mostrarse un subtexto.
+  // Usar ?? (y no ||) para que un valor vacío no reactive un texto anterior.
+  const subtitle=item?.precio_subtexto??configValue('precio_'+id+'_subtexto');
+  const small=el.querySelector('.price-card__value small');
+  if(small){
+   update(small,subtitle);
+   small.hidden=!subtitle;
+   small.style.display=subtitle?'':'none';
+  }
   if(item?.precio_destacada!=null)el.classList.toggle('is-featured',normalize(item.precio_destacada)==='si');
   const message=item?.whatsapp_consulta||configValue('wa_msg_'+id+'_consulta');
   const phone=String(configValue('whatsapp_numero')||'').replace(/\D/g,'');
